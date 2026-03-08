@@ -4,9 +4,14 @@
       <h1>ClarityAI - 懂你的项目需求</h1>
       <p>通过多轮交互式对话，帮助您从模糊的初步想法逐步明确为结构化项目需求</p>
       <p>将对齐后的需求报告发给AI，让AI更懂你的需求</p>
-      <p>本网站由<a href="https://ycxhl.top">Royan</a>公益搭建并维护，如果你觉得这个工具对你有帮助，欢迎<a href="https://ifdian.net/a/royandr">点击此处</a>赞助我！</p>
+      <p>
+        本网站由<a href="https://ycxhl.top">Royan</a
+        >公益搭建并维护，如果你觉得这个工具对你有帮助，欢迎<a href="https://ifdian.net/a/royandr"
+          >点击此处</a
+        >赞助我！
+      </p>
     </div>
-    
+
     <div class="input-section">
       <el-card class="idea-input-card">
         <h3>请输入您的初步想法</h3>
@@ -22,11 +27,11 @@
             />
           </el-form-item>
         </el-form>
-        
+
         <!-- 开始按钮改为卡片形式 -->
         <div class="start-button-wrapper">
-          <div 
-            class="start-button-card" 
+          <div
+            class="start-button-card"
             :class="{ 'is-loading': loading, 'is-disabled': !idea.trim() }"
             @click="startProcess"
           >
@@ -87,7 +92,7 @@ const loading = ref(false)
 
 onMounted(() => {
   document.title = 'ClarityAI - 首页'
-  
+
   // 解析 URL 中的后端地址参数
   const urlParams = new URLSearchParams(window.location.search)
   const encodedApiUrl = urlParams.get('api')
@@ -109,25 +114,25 @@ const startProcess = async () => {
     ElMessage.error('请输入您的初步想法')
     return
   }
-  
+
   loading.value = true
-  
+
   try {
     const response = await apiService.generateQuestions(idea.value)
     const sessionId = response.data.session_id
-    
+
     // 保存项目到 localStorage
     const project = {
       id: sessionId,
       idea: idea.value,
-      lastVisited: new Date().toISOString()
+      lastVisited: new Date().toISOString(),
     }
-    
+
     const savedProjects = localStorage.getItem('clarityai_projects')
     let projects = savedProjects ? JSON.parse(savedProjects) : []
     projects.push(project)
     localStorage.setItem('clarityai_projects', JSON.stringify(projects))
-    
+
     // 跳转到问题页面
     router.push({ name: 'Questions', params: { sessionId } })
   } catch (error) {
@@ -260,7 +265,9 @@ const startProcess = async () => {
 .feature-card {
   text-align: center;
   padding: 20px 15px;
-  transition: transform 0.3s, box-shadow 0.3s;
+  transition:
+    transform 0.3s,
+    box-shadow 0.3s;
 }
 
 .feature-card:hover {
