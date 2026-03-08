@@ -6,26 +6,26 @@ const router = createRouter({
     {
       path: '/',
       name: 'Home',
-      component: () => import('../views/HomeView.vue')
+      component: () => import('../views/HomeView.vue'),
     },
     {
       path: '/questions/:sessionId',
       name: 'Questions',
       component: () => import('../views/QuestionsView.vue'),
-      props: true
+      props: true,
     },
     {
       path: '/results/:sessionId',
       name: 'Results',
       component: () => import('../views/ResultsView.vue'),
-      props: true
+      props: true,
     },
     {
       path: '/overview/:sessionId',
       name: 'Overview',
       component: () => import('../views/OverviewView.vue'),
-      props: true
-    }
+      props: true,
+    },
   ],
 })
 

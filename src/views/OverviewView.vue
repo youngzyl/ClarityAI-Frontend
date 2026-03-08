@@ -41,7 +41,7 @@
             <div class="timeline-dot"></div>
             <div class="timeline-content">
               <div class="round-title">第 {{ index + 1 }} 轮对齐</div>
-              
+
               <!-- 问答部分 -->
               <div class="qa-section">
                 <div class="section-header" @click="toggleQa(index)">
@@ -70,12 +70,19 @@
               <div class="report-section" v-if="round.report">
                 <div class="section-header" @click="toggleReport(index)">
                   <h4><span class="icon-text">📝</span> 阶段性报告</h4>
-                  <el-icon class="toggle-icon" :class="{ expanded: expandedReport.includes(index) }">
+                  <el-icon
+                    class="toggle-icon"
+                    :class="{ expanded: expandedReport.includes(index) }"
+                  >
                     <ArrowRight />
                   </el-icon>
                 </div>
                 <el-collapse-transition>
-                  <div class="report-content markdown-body" v-show="expandedReport.includes(index)" v-html="renderMarkdown(round.report)"></div>
+                  <div
+                    class="report-content markdown-body"
+                    v-show="expandedReport.includes(index)"
+                    v-html="renderMarkdown(round.report)"
+                  ></div>
                 </el-collapse-transition>
               </div>
             </div>
@@ -114,7 +121,7 @@ const sessionData = ref({
   updated_at: '',
   questions: [],
   answers: [],
-  reports: []
+  reports: [],
 })
 const rounds = ref([]) // 存储轮次数据
 
@@ -153,17 +160,17 @@ const renderMarkdown = (text) => {
 const timelineData = computed(() => {
   if (rounds.value.length > 0) {
     // 使用轮次数据
-    return rounds.value.map(round => ({
+    return rounds.value.map((round) => ({
       qas: round.questions.map((q, index) => ({
         question: q?.text || '',
-        answer: round.answers[index]?.answer || ''
+        answer: round.answers[index]?.answer || '',
       })),
       report: round.report,
       round_number: round.round_number,
-      created_at: round.created_at
+      created_at: round.created_at,
     }))
   }
-  
+
   // 降级到旧逻辑（如果没有轮次数据）
   const data = []
   const reports = sessionData.value.reports || []
@@ -173,30 +180,30 @@ const timelineData = computed(() => {
   for (let i = 0; i < reports.length; i++) {
     const roundData = {
       qas: [],
-      report: reports[i]
+      report: reports[i],
     }
-    
+
     const qaCount = Math.min(questions.length, answers.length)
     for (let j = 0; j < qaCount; j++) {
       roundData.qas.push({
         question: questions[j]?.text || '',
-        answer: answers[j]?.answer || ''
+        answer: answers[j]?.answer || '',
       })
     }
-    
+
     data.push(roundData)
   }
 
   if (reports.length === 0 && answers.length > 0) {
     const roundData = {
       qas: [],
-      report: null
+      report: null,
     }
     const qaCount = Math.min(questions.length, answers.length)
     for (let j = 0; j < qaCount; j++) {
       roundData.qas.push({
         question: questions[j]?.text || '',
-        answer: answers[j]?.answer || ''
+        answer: answers[j]?.answer || '',
       })
     }
     data.push(roundData)
@@ -207,7 +214,7 @@ const timelineData = computed(() => {
 
 onMounted(async () => {
   document.title = '项目总览 - ClarityAI'
-  
+
   // 解析 URL 中的后端地址参数
   const urlParams = new URLSearchParams(window.location.search)
   const encodedApiUrl = urlParams.get('api')
@@ -220,11 +227,11 @@ onMounted(async () => {
       console.error('Error parsing API URL:', error)
     }
   }
-  
+
   try {
     const response = await apiService.getSessionData(sessionId)
     sessionData.value = response.data
-    
+
     // 加载轮次数据（保持问答对应关系）
     try {
       const roundsResponse = await apiService.getSessionRounds(sessionId)
@@ -233,12 +240,12 @@ onMounted(async () => {
       console.warn('Failed to load rounds data, using fallback:', roundsError)
       // 降级到旧逻辑
     }
-    
+
     // 更新项目最后访问时间
     const savedProjects = localStorage.getItem('clarityai_projects')
     if (savedProjects) {
       let projects = JSON.parse(savedProjects)
-      const projectIndex = projects.findIndex(p => p.id === sessionId)
+      const projectIndex = projects.findIndex((p) => p.id === sessionId)
       if (projectIndex > -1) {
         projects[projectIndex].lastVisited = new Date().toISOString()
         localStorage.setItem('clarityai_projects', JSON.stringify(projects))
@@ -261,23 +268,23 @@ const formatDate = (dateString) => {
 // 下载完整对齐过程
 const downloadFullProcess = () => {
   let markdownContent = '# 项目需求对齐完整过程\n\n'
-  
+
   // 项目信息
   markdownContent += '## 项目信息\n\n'
   markdownContent += `- **项目 ID:** ${sessionId}\n`
   // 原始想法
   markdownContent += '## 原始想法\n\n'
   markdownContent += `${sessionData.value.idea}\n\n`
-  
+
   // 对齐过程
   markdownContent += '## 需求对齐过程\n\n'
-  
+
   // 优先使用轮次数据
   if (rounds.value.length > 0) {
     rounds.value.forEach((round, index) => {
-      markdownContent += `### 第 ${round.round_number || (index + 1)} 轮对齐\n\n`
+      markdownContent += `### 第 ${round.round_number || index + 1} 轮对齐\n\n`
       markdownContent += `**时间:** ${formatDate(round.created_at)}\n\n`
-      
+
       // 问答内容
       markdownContent += '#### 问答内容\n\n'
       round.questions.forEach((q, qIndex) => {
@@ -285,13 +292,13 @@ const downloadFullProcess = () => {
         markdownContent += `**Q${qIndex + 1}:** ${q.text || ''}\n\n`
         markdownContent += `**A${qIndex + 1}:** ${a}\n\n`
       })
-      
+
       // 阶段性报告
       if (round.report) {
         markdownContent += '#### 阶段性报告\n\n'
         markdownContent += `${round.report}\n\n`
       }
-      
+
       markdownContent += '---\n\n'
     })
   } else {
@@ -299,10 +306,10 @@ const downloadFullProcess = () => {
     const reports = sessionData.value.reports || []
     const answers = sessionData.value.answers || []
     const questions = sessionData.value.questions || []
-    
+
     for (let i = 0; i < reports.length; i++) {
       markdownContent += `### 第 ${i + 1} 轮对齐\n\n`
-      
+
       // 问答内容
       markdownContent += '#### 问答内容\n\n'
       const qaCount = Math.min(questions.length, answers.length)
@@ -312,14 +319,14 @@ const downloadFullProcess = () => {
         markdownContent += `**Q${j + 1}:** ${q}\n\n`
         markdownContent += `**A${j + 1}:** ${a}\n\n`
       }
-      
+
       // 阶段性报告
       markdownContent += '#### 阶段性报告\n\n'
       markdownContent += `${reports[i]}\n\n`
-      
+
       markdownContent += '---\n\n'
     }
-    
+
     // 如果没有报告但有问答
     if (reports.length === 0 && answers.length > 0) {
       markdownContent += '### 问答内容\n\n'
@@ -332,7 +339,7 @@ const downloadFullProcess = () => {
       }
     }
   }
-  
+
   // 创建 Blob 对象并下载
   const blob = new Blob([markdownContent], { type: 'text/markdown;charset=utf-8' })
   const url = window.URL.createObjectURL(blob)
@@ -344,7 +351,7 @@ const downloadFullProcess = () => {
   a.click()
   window.URL.revokeObjectURL(url)
   document.body.removeChild(a)
-  
+
   ElMessage.success('完整对齐过程下载成功！')
 }
 

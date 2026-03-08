@@ -15,7 +15,7 @@ const getCustomApiConfig = () => {
       return {
         api_key: config.apiKey,
         base_url: config.baseUrl,
-        model: config.model
+        model: config.model,
       }
     }
   }
@@ -29,12 +29,12 @@ const createApiClient = () => {
     timeout: 30000,
     headers: {
       'Content-Type': 'application/json',
-    }
+    },
   })
-  
+
   // 添加响应拦截器
   client.interceptors.response.use(responseInterceptor, handleError)
-  
+
   return client
 }
 
@@ -64,8 +64,8 @@ const handleError = (error) => {
           {
             confirmButtonText: '查看 GitHub 仓库',
             cancelButtonText: '关闭',
-            type: 'warning'
-          }
+            type: 'warning',
+          },
         ).then(() => {
           // 点击确认按钮，打开 GitHub 仓库
           window.open('https://github.com', '_blank')
@@ -83,60 +83,60 @@ export const apiService = {
     const client = getApiClient()
     return client.get('/health')
   },
-  
+
   // 生成问题
   generateQuestions: (idea) => {
     const client = getApiClient()
     const customApi = getCustomApiConfig()
-    return client.post('/generate-questions', { 
+    return client.post('/generate-questions', {
       idea,
-      custom_api: customApi
+      custom_api: customApi,
     })
   },
-  
+
   // 获取会话数据（包括问题）
   getSessionData: (sessionId) => {
     const client = getApiClient()
     return client.get(`/session/${sessionId}`)
   },
-  
+
   // 获取轮次数据（保持问答对应关系）
   getSessionRounds: (sessionId) => {
     const client = getApiClient()
     return client.get(`/session/${sessionId}/rounds`)
   },
-  
+
   // 提交答案
   submitAnswers: (sessionId, answers) => {
     const client = getApiClient()
     const customApi = getCustomApiConfig()
-    return client.post('/submit-answers', { 
-      session_id: sessionId, 
+    return client.post('/submit-answers', {
+      session_id: sessionId,
       answers,
-      custom_api: customApi
+      custom_api: customApi,
     })
   },
-  
+
   // 生成 PDF
   generatePdf: (sessionId) => {
     const client = getApiClient()
     return client.post('/generate-pdf', { session_id: sessionId })
   },
-  
+
   // 继续细化需求
   continueWithFeedback: (sessionId, feedback) => {
     const client = getApiClient()
     const customApi = getCustomApiConfig()
-    return client.post('/continue-with-feedback', { 
-      session_id: sessionId, 
+    return client.post('/continue-with-feedback', {
+      session_id: sessionId,
       feedback,
-      custom_api: customApi
+      custom_api: customApi,
     })
   },
-  
+
   // 删除会话
   deleteSession: (sessionId) => {
     const client = getApiClient()
     return client.delete(`/session/${sessionId}`)
-  }
+  },
 }

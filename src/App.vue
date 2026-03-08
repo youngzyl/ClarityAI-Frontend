@@ -3,9 +3,15 @@ import { RouterView } from 'vue-router'
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Document, Setting, HomeFilled, CircleCheck, CircleClose, StarFilled } from '@element-plus/icons-vue'
+import {
+  Document,
+  Setting,
+  HomeFilled,
+  CircleCheck,
+  CircleClose,
+  StarFilled,
+} from '@element-plus/icons-vue'
 import { apiService } from '@/utils/api'
-
 
 const router = useRouter()
 const showProjectList = ref(false)
@@ -29,7 +35,7 @@ onMounted(() => {
   if (savedProjects) {
     projects.value = JSON.parse(savedProjects)
   }
-  
+
   // 加载 API 地址
   const savedApiUrl = localStorage.getItem('clarityai_api_url')
   if (savedApiUrl) {
@@ -39,7 +45,7 @@ onMounted(() => {
       serverType.value = 'custom'
     }
   }
-  
+
   // 加载自定义 API 配置
   const savedApiConfig = localStorage.getItem('clarityai_api_config')
   if (savedApiConfig) {
@@ -76,22 +82,26 @@ const viewProjects = () => {
 
 const deleteProject = async (projectId, index) => {
   // 确认删除
-  const confirmed = await ElMessageBox.confirm('确定要删除此项目吗？此操作将同时删除本地记录和服务端数据，无法撤销。', '确认删除', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  })
-  
+  const confirmed = await ElMessageBox.confirm(
+    '确定要删除此项目吗？此操作将同时删除本地记录和服务端数据，无法撤销。',
+    '确认删除',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+    },
+  )
+
   if (!confirmed) return
-  
+
   try {
     // 先删除服务端数据
     await apiService.deleteSession(projectId)
-    
+
     // 再删除本地数据
     projects.value.splice(index, 1)
     localStorage.setItem('clarityai_projects', JSON.stringify(projects.value))
-    
+
     ElMessage.success('项目已删除')
   } catch (error) {
     console.error('Error deleting project:', error)
@@ -110,26 +120,25 @@ const openSettings = () => {
 }
 
 const gotoGithub = () => {
-  window.location.href = "https://github.com/YCXHL/ClarityAI-Frontend";
+  window.location.href = 'https://github.com/YCXHL/ClarityAI-Frontend'
 }
 
 const saveSettings = () => {
   // 根据服务器类型设置地址
-  const finalUrl = serverType.value === 'official' 
-    ? 'https://clarityapi.ycxhl.top/api' 
-    : apiBaseUrl.value
-  
+  const finalUrl =
+    serverType.value === 'official' ? 'https://clarityapi.ycxhl.top/api' : apiBaseUrl.value
+
   localStorage.setItem('clarityai_api_url', finalUrl)
-  
+
   // 保存自定义 API 配置
   const apiConfig = {
     type: apiConfigType.value,
     apiKey: customApiKey.value,
     baseUrl: customApiBaseUrl.value,
-    model: customModel.value
+    model: customModel.value,
   }
   localStorage.setItem('clarityai_api_config', JSON.stringify(apiConfig))
-  
+
   ElMessage.success('设置已保存，请刷新页面生效')
   showSettings.value = false
 }
@@ -137,7 +146,7 @@ const saveSettings = () => {
 const testConnection = async () => {
   testingConnection.value = true
   connectionStatus.value = ''
-  
+
   try {
     const response = await fetch(`${apiBaseUrl.value.replace('/api', '')}/api/health`)
     if (response.ok) {
@@ -184,9 +193,14 @@ const formatDate = (dateString) => {
             <el-icon><StarFilled /></el-icon>
             在Github上Star
           </el-button>
-          <a href="https://ifdian.net/a/royandr"><img width="150" src="https://pic1.afdiancdn.com/static/img/welcome/button-sponsorme.png" alt=""></a >
+          <a href="https://ifdian.net/a/royandr"
+            ><img
+              width="150"
+              src="https://pic1.afdiancdn.com/static/img/welcome/button-sponsorme.png"
+              alt=""
+          /></a>
         </nav>
-      </div> 
+      </div>
     </header>
     <main class="app-main">
       <RouterView />
@@ -207,10 +221,14 @@ const formatDate = (dateString) => {
       <div v-else class="project-list">
         <div class="project-item" v-for="(project, index) in projects" :key="project.id">
           <div class="project-info" @click="viewProject(project.id)">
-            <div class="project-name">{{ project.idea.substring(0, 50) }}{{ project.idea.length > 50 ? '...' : '' }}</div>
+            <div class="project-name">
+              {{ project.idea.substring(0, 50) }}{{ project.idea.length > 50 ? '...' : '' }}
+            </div>
             <div class="project-date">{{ formatDate(project.lastVisited) }}</div>
           </div>
-          <el-button @click="deleteProject(project.id, index)" type="danger" size="small">删除</el-button>
+          <el-button @click="deleteProject(project.id, index)" type="danger" size="small"
+            >删除</el-button
+          >
         </div>
       </div>
     </el-dialog>
@@ -226,25 +244,30 @@ const formatDate = (dateString) => {
         </el-form-item>
         <el-form-item label="后端服务器地址" v-if="serverType === 'custom'">
           <el-input v-model="apiBaseUrl" placeholder="https://clarityapi.ycxhl.top/api" />
-          <div class="form-tip">请输入完整的 API 地址，例如：https://clarityapi.ycxhl.top/api，注意后面要加上“/api”!!</div>
+          <div class="form-tip">
+            请输入完整的 API 地址，例如：https://clarityapi.ycxhl.top/api，注意后面要加上“/api”!!
+          </div>
         </el-form-item>
-        
+
         <el-divider>AI 模型配置</el-divider>
-        
+
         <el-form-item label="API 配置">
           <el-radio-group v-model="apiConfigType">
             <el-radio label="default">使用服务端默认配置</el-radio>
             <el-radio label="custom">自定义 API 配置</el-radio>
           </el-radio-group>
         </el-form-item>
-        
+
         <template v-if="apiConfigType === 'custom'">
           <el-form-item label="API Key">
             <el-input v-model="customApiKey" type="password" placeholder="sk-..." show-password />
             <div class="form-tip">您的 API 密钥（仅存储在本地浏览器）</div>
           </el-form-item>
           <el-form-item label="API 地址">
-            <el-input v-model="customApiBaseUrl" placeholder="https://dashscope.aliyuncs.com/compatible-mode/v1" />
+            <el-input
+              v-model="customApiBaseUrl"
+              placeholder="https://dashscope.aliyuncs.com/compatible-mode/v1"
+            />
             <div class="form-tip">例如：https://dashscope.aliyuncs.com/compatible-mode/v1</div>
           </el-form-item>
           <el-form-item label="模型名称">
@@ -252,7 +275,7 @@ const formatDate = (dateString) => {
             <div class="form-tip">推荐使用qwen-flash，速度快且准确率高</div>
           </el-form-item>
         </template>
-        
+
         <el-form-item label="测试连接">
           <el-button @click="testConnection" :loading="testingConnection" type="primary">
             测试连接
@@ -283,7 +306,9 @@ const formatDate = (dateString) => {
 }
 
 body {
-  font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', '微软雅黑', Arial, sans-serif;
+  font-family:
+    'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', '微软雅黑',
+    Arial, sans-serif;
   background-color: #f5f7fa;
 }
 

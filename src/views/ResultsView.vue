@@ -4,11 +4,11 @@
       <h2>需求分析报告</h2>
       <p>以下是根据您的回答生成的需求分析报告</p>
     </div>
-    
+
     <el-card class="report-container" v-loading="loading">
       <div class="report-content markdown-body" v-html="renderMarkdown(reportContent)"></div>
     </el-card>
-    
+
     <div class="actions">
       <el-button
         @click="generatePdf"
@@ -19,31 +19,17 @@
       >
         生成报告文档
       </el-button>
-      <el-button
-        @click="continueRefinement"
-        size="large"
-        :disabled="loading"
-      >
+      <el-button @click="continueRefinement" size="large" :disabled="loading">
         继续细化需求
       </el-button>
-      <el-button
-        @click="shareProject"
-        type="info"
-        size="large"
-        :disabled="loading"
-      >
+      <el-button @click="shareProject" type="info" size="large" :disabled="loading">
         分享项目
       </el-button>
-      <el-button
-        @click="viewOverview"
-        type="warning"
-        size="large"
-        :disabled="loading"
-      >
+      <el-button @click="viewOverview" type="warning" size="large" :disabled="loading">
         查看项目总览
       </el-button>
     </div>
-    
+
     <!-- 下载链接 -->
     <div v-if="pdfUrl" class="pdf-download">
       <p>报告已生成：</p>
@@ -52,13 +38,9 @@
         <el-button @click="downloadFinalReport" type="success" size="large">下载最终报告</el-button>
       </div>
     </div>
-    
+
     <!-- 继续细化需求对话框 -->
-    <el-dialog 
-      v-model="showRefinementDialog" 
-      title="继续细化需求" 
-      width="600px"
-    >
+    <el-dialog v-model="showRefinementDialog" title="继续细化需求" width="600px">
       <p>请告诉我您想要进一步细化或修改的方面：</p>
       <el-input
         v-model="refinementFeedback"
@@ -71,11 +53,7 @@
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="showRefinementDialog = false">取消</el-button>
-          <el-button 
-            type="primary" 
-            @click="submitRefinement"
-            :loading="refinementSubmitting"
-          >
+          <el-button type="primary" @click="submitRefinement" :loading="refinementSubmitting">
             确认提交
           </el-button>
         </span>
@@ -151,117 +129,117 @@ const generatePdf = async () => {
 
 // 生成完整报告的Markdown内容
 const generateFullReport = (sessionData) => {
-  let markdownContent = '# 项目需求说明书\n\n';
-  
+  let markdownContent = '# 项目需求说明书\n\n'
+
   // 添加原始想法
-  markdownContent += '## 1. 项目原始想法\n\n';
-  markdownContent += `${sessionData.idea}\n\n`;
-  
+  markdownContent += '## 1. 项目原始想法\n\n'
+  markdownContent += `${sessionData.idea}\n\n`
+
   // 添加问答内容
   if (sessionData.questions && sessionData.answers) {
-    markdownContent += '## 2. 需求澄清问答\n\n';
-    
-    const minLen = Math.min(sessionData.questions.length, sessionData.answers.length);
+    markdownContent += '## 2. 需求澄清问答\n\n'
+
+    const minLen = Math.min(sessionData.questions.length, sessionData.answers.length)
     for (let i = 0; i < minLen; i++) {
-      const q = sessionData.questions[i];
-      const a = sessionData.answers[i];
-      
-      const questionText = typeof q === 'object' ? q.text : q;
-      const answerText = typeof a === 'object' ? a.answer : a;
-      
-      markdownContent += `**Q${i+1}: ${questionText}**\n`;
-      markdownContent += `A${i+1}: ${answerText}\n\n`;
+      const q = sessionData.questions[i]
+      const a = sessionData.answers[i]
+
+      const questionText = typeof q === 'object' ? q.text : q
+      const answerText = typeof a === 'object' ? a.answer : a
+
+      markdownContent += `**Q${i + 1}: ${questionText}**\n`
+      markdownContent += `A${i + 1}: ${answerText}\n\n`
     }
   }
-  
+
   // 添加分析报告
   if (sessionData.reports && sessionData.reports.length > 0) {
-    markdownContent += '## 3. 阶段性分析报告\n\n';
-    
+    markdownContent += '## 3. 阶段性分析报告\n\n'
+
     for (let i = 0; i < sessionData.reports.length; i++) {
-      markdownContent += `### 第${i+1}次分析:\n`;
-      markdownContent += `${sessionData.reports[i]}\n\n`;
+      markdownContent += `### 第${i + 1}次分析:\n`
+      markdownContent += `${sessionData.reports[i]}\n\n`
     }
   }
-  
-  return markdownContent;
-};
+
+  return markdownContent
+}
 
 // 生成最终报告的Markdown内容（仅包含最终总结）
 const generateFinalReport = (sessionData) => {
-  let markdownContent = '# 项目需求说明书（最终版）\n\n';
-  
+  let markdownContent = '# 项目需求说明书（最终版）\n\n'
+
   // 添加原始想法
-  markdownContent += '## 项目概述\n\n';
-  markdownContent += `${sessionData.idea}\n\n`;
-  
+  markdownContent += '## 项目概述\n\n'
+  markdownContent += `${sessionData.idea}\n\n`
+
   // 添加最终分析报告
   if (sessionData.reports && sessionData.reports.length > 0) {
-    markdownContent += '## 需求分析总结\n\n';
-    
+    markdownContent += '## 需求分析总结\n\n'
+
     // 使用最新的报告作为最终总结
-    const latestReport = sessionData.reports[sessionData.reports.length - 1];
-    markdownContent += `${latestReport}\n\n`;
+    const latestReport = sessionData.reports[sessionData.reports.length - 1]
+    markdownContent += `${latestReport}\n\n`
   } else {
-    markdownContent += '暂无分析报告。\n\n';
+    markdownContent += '暂无分析报告。\n\n'
   }
-  
-  return markdownContent;
-};
+
+  return markdownContent
+}
 
 // 下载完整报告
 const downloadFullReport = async () => {
   try {
-    const response = await apiService.getSessionData(sessionId);
-    const sessionData = response.data;
-    
-    const markdownContent = generateFullReport(sessionData);
-    
+    const response = await apiService.getSessionData(sessionId)
+    const sessionData = response.data
+
+    const markdownContent = generateFullReport(sessionData)
+
     // 创建Blob对象并下载
-    const blob = new Blob([markdownContent], { type: 'text/markdown;charset=utf-8' });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.style.display = 'none';
-    a.href = url;
-    a.download = `requirement_document_full_${sessionId.substring(0, 8)}.md`;
-    document.body.appendChild(a);
-    a.click();
-    window.URL.revokeObjectURL(url);
-    document.body.removeChild(a);
-    
-    ElMessage.success('完整报告下载成功！');
+    const blob = new Blob([markdownContent], { type: 'text/markdown;charset=utf-8' })
+    const url = window.URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.style.display = 'none'
+    a.href = url
+    a.download = `requirement_document_full_${sessionId.substring(0, 8)}.md`
+    document.body.appendChild(a)
+    a.click()
+    window.URL.revokeObjectURL(url)
+    document.body.removeChild(a)
+
+    ElMessage.success('完整报告下载成功！')
   } catch (error) {
-    console.error('Error generating full report:', error);
-    ElMessage.error('生成完整报告失败，请稍后重试');
+    console.error('Error generating full report:', error)
+    ElMessage.error('生成完整报告失败，请稍后重试')
   }
-};
+}
 
 // 下载最终报告
 const downloadFinalReport = async () => {
   try {
-    const response = await apiService.getSessionData(sessionId);
-    const sessionData = response.data;
-    
-    const markdownContent = generateFinalReport(sessionData);
-    
+    const response = await apiService.getSessionData(sessionId)
+    const sessionData = response.data
+
+    const markdownContent = generateFinalReport(sessionData)
+
     // 创建Blob对象并下载
-    const blob = new Blob([markdownContent], { type: 'text/markdown;charset=utf-8' });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.style.display = 'none';
-    a.href = url;
-    a.download = `requirement_document_final_${sessionId.substring(0, 8)}.md`;
-    document.body.appendChild(a);
-    a.click();
-    window.URL.revokeObjectURL(url);
-    document.body.removeChild(a);
-    
-    ElMessage.success('最终报告下载成功！');
+    const blob = new Blob([markdownContent], { type: 'text/markdown;charset=utf-8' })
+    const url = window.URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.style.display = 'none'
+    a.href = url
+    a.download = `requirement_document_final_${sessionId.substring(0, 8)}.md`
+    document.body.appendChild(a)
+    a.click()
+    window.URL.revokeObjectURL(url)
+    document.body.removeChild(a)
+
+    ElMessage.success('最终报告下载成功！')
   } catch (error) {
-    console.error('Error generating final report:', error);
-    ElMessage.error('生成最终报告失败，请稍后重试');
+    console.error('Error generating final report:', error)
+    ElMessage.error('生成最终报告失败，请稍后重试')
   }
-};
+}
 
 const continueRefinement = () => {
   // 打开对话框让用户输入反馈
@@ -272,11 +250,11 @@ const continueRefinement = () => {
 // 分享项目
 const shareProject = async () => {
   const currentApiUrl = localStorage.getItem('clarityai_api_url') || 'http://localhost:5000/api'
-  
+
   // 将后端地址编码后添加到链接中
   const encodedApiUrl = btoa(encodeURIComponent(currentApiUrl))
   const shareUrl = `${window.location.origin}/overview/${sessionId}?api=${encodedApiUrl}`
-  
+
   try {
     await navigator.clipboard.writeText(shareUrl)
     ElMessage.success('链接已复制到剪贴板，可以分享给他人了！')
@@ -302,19 +280,19 @@ const submitRefinement = async () => {
     ElMessage.warning('请输入您的细化需求')
     return
   }
-  
+
   refinementSubmitting.value = true
-  
+
   try {
     // 提交反馈
     const response = await apiService.continueWithFeedback(sessionId, refinementFeedback.value)
-    
+
     // 关闭对话框
     showRefinementDialog.value = false
     refinementFeedback.value = ''
-    
+
     ElMessage.success('已收到您的细化需求，正在生成新问题...')
-    
+
     // 跳转到问题页面
     router.push({ name: 'Questions', params: { sessionId } })
   } catch (error) {
